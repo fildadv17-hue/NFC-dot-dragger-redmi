@@ -10,6 +10,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: redmi-watch-6-haptic-dot
 
     steps:
       - name: Checkout repository
@@ -30,6 +33,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: HapticDot-rpk
-          path: dist/*.rpk
+          path: redmi-watch-6-haptic-dot/dist/*.rpk
           if-no-files-found: error
           
