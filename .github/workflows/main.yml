@@ -16,6 +16,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Find project, install & build RPK
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
         run: |
           if ! find . -name "package.json" -not -path "*/node_modules/*" | grep -q .; then
             for z in *.zip; do
@@ -25,7 +27,7 @@ jobs:
 
           PKG_FILE=$(find . -name "package.json" -not -path "*/node_modules/*" | head -n 1)
           if [ -z "$PKG_FILE" ]; then
-            echo "Error: package.json not found anywhere in the repo. Files present:"
+            echo "Error: package.json not found."
             ls -la
             exit 1
           fi
@@ -34,7 +36,7 @@ jobs:
           echo "Building project in: $PKG_DIR"
           cd "$PKG_DIR"
           npm install
-          npm run build
+          npx hap build
 
       - name: Upload RPK artifact
         uses: actions/upload-artifact@v4
