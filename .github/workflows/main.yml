@@ -10,24 +10,36 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: redmi-watch-6-haptic-dot
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install dependencies
-        run: npm install
+      - name: Find project, install & build RPK
+        run: |
+          if ! find . -name "package.json" -not -path "*/node_modules/*" | grep -q .; then
+            for z in *.zip; do
+              [ -f "$z" ] && unzip -o "$z"
+            done
+          fi
 
-      - name: Build RPK package
-        run: npm run build
+          PKG_FILE=$(find . -name "package.json" -not -path "*/node_modules/*" | head -n 1)
+          if [ -z "$PKG_FILE" ]; then
+            echo "Error: package.json not found anywhere in the repo. Files present:"
+            ls -la
+            exit 1
+          fi
+
+          PKG_DIR=$(dirname "$PKG_FILE")
+          echo "Building project in: $PKG_DIR"
+          cd "$PKG_DIR"
+          npm install
+          npm run build
 
       - name: Upload RPK artifact
         uses: actions/upload-artifact@v4
         with:
           name: HapticDot-rpk
-          path: redmi-watch-6-haptic-dot/dist/*.rpk
+          path: "**/*.rpk"
           if-no-files-found: error
           
